@@ -69,6 +69,11 @@ def create_app():
         SECRET_KEY=secret,
         SQLALCHEMY_DATABASE_URI=os.environ.get("DATABASE_URL", "sqlite:///app.db"),
         SQLALCHEMY_ENGINE_OPTIONS={"pool_pre_ping": True},
+        # Distinct cookie names: when this app is mounted under vint-age.co.il
+        # (at /cars/), a cookie called plain "session" would collide with the
+        # VINT-AGE store's own session cookie on the shared domain.
+        SESSION_COOKIE_NAME="drori_session",
+        REMEMBER_COOKIE_NAME="drori_remember",
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=is_production,
@@ -82,8 +87,10 @@ def create_app():
     )
 
     if is_production:
-        # nginx sits in front and terminates TLS.
-        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+        # nginx sits in front and terminates TLS. x_prefix honours the
+        # X-Forwarded-Prefix header so the app can also be mounted on a path
+        # (https://vint-age.co.il/cars/) and still build correct URLs.
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
     db.init_app(app)
     login_manager.init_app(app)
