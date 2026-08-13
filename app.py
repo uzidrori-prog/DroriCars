@@ -465,21 +465,42 @@ def register_cli(app):
 
     @app.cli.command("set-password")
     @click.argument("username", required=False)
-    def set_password(username):
-        """Set a fresh random password for one user, or for everyone.
+    @click.option("--ask", is_flag=True, help="Type the password yourself instead of generating one.")
+    def set_password(username, ask):
+        """Set a password for one user, or a fresh random one for everyone.
 
         Use when the invite-link flow is not available (no HTTPS yet, or someone
-        lost their link). Pass a username, or 'all' for every account. The
-        password is printed once — hand it over privately and tell them to
-        change it under their own name in the app.
+        lost their link). Pass a username, or 'all' for every account.
+
+        Without --ask a readable random password is generated and printed once;
+        hand it over privately. With --ask you are prompted for the password,
+        hidden as you type, so it never appears on screen, in your shell history
+        or in the server's process list.
         """
         if username in (None, "all"):
+            if ask:
+                print("--ask sets one account at a time; name the user.")
+                return
             targets = User.query.order_by(User.id).all()
         else:
             targets = User.query.filter_by(username=username.lower()).all()
             if not targets:
                 print(f"No user named {username!r}.")
                 return
+
+        if ask:
+            user = targets[0]
+            chosen = click.prompt(
+                f"New password for {user.username}", hide_input=True, confirmation_prompt=True
+            )
+            problem = password_problem(chosen, chosen)
+            if problem:
+                print(problem)
+                return
+            user.set_password(chosen)
+            db.session.commit()
+            print(f"Password updated for {user.username}. Not shown, not logged.")
+            return
 
         for user in targets:
             password = generate_password()
