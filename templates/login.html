@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ t('login_title') }}{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <img class="auth-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="Drori Cars" width="240">
+  <p class="auth-sub">{{ t('login_subtitle') }}</p>
+
+  <form method="post" autocomplete="on">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if request.args.get('next') %}
+      <input type="hidden" name="next" value="{{ request.args.get('next') }}">
+    {% endif %}
+
+    <label class="form-label" for="username">{{ t('login_user') }}</label>
+    <input class="form-control" id="username" name="username" autocomplete="username"
+           required autofocus dir="ltr">
+
+    <label class="form-label mt-3" for="password">{{ t('login_password') }}</label>
+    <input class="form-control" id="password" name="password" type="password"
+           autocomplete="current-password" required dir="ltr">
+
+    <div class="form-check mt-3">
+      <input class="form-check-input" type="checkbox" id="remember" name="remember" value="1" checked>
+      <label class="form-check-label" for="remember">{{ t('login_remember') }}</label>
+    </div>
+
+    <button class="btn btn-primary w-100 mt-4" type="submit">{{ t('login_submit') }}</button>
+  </form>
+
+  <div class="auth-langs">
+    {% for code, name in other_langs %}
+      <a href="{{ url_for('set_lang', code=code) }}">{{ name }}</a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

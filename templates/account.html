@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ t('change_pw') }}{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{{ t('change_pw') }}</h1>
+
+<div class="panel narrow">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label class="form-label" for="current">{{ t('change_pw_current') }}</label>
+    <input class="form-control" id="current" name="current" type="password"
+           autocomplete="current-password" required dir="ltr">
+
+    <label class="form-label mt-3" for="password">{{ t('setpw_password') }}</label>
+    <input class="form-control" id="password" name="password" type="password"
+           autocomplete="new-password" required dir="ltr" minlength="8">
+
+    <label class="form-label mt-3" for="confirm">{{ t('setpw_confirm') }}</label>
+    <input class="form-control" id="confirm" name="confirm" type="password"
+           autocomplete="new-password" required dir="ltr" minlength="8">
+
+    <button class="btn btn-primary mt-4" type="submit">{{ t('setpw_submit') }}</button>
+  </form>
+</div>
+{% endblock %}

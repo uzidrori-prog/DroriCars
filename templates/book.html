@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ t('book_edit_title') if booking else t('book_title') }}{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{{ t('book_edit_title') if booking else t('book_title') }}</h1>
+
+<div class="panel narrow">
+  <form method="post" data-book-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <fieldset class="car-picker">
+      <legend class="form-label">{{ t('book_car') }}</legend>
+
+      <label class="car-option auto">
+        <input type="radio" name="car" value="auto" {{ 'checked' if form.car == 'auto' }}>
+        <span class="car-option-body">
+          <span class="car-option-name">{{ t('book_car_auto') }}</span>
+          <span class="car-option-hint">{{ t('book_main_hint') }}</span>
+        </span>
+      </label>
+
+      {% for car in cars %}
+        <label class="car-option" style="--c: {{ car.color }}">
+          <input type="radio" name="car" value="{{ car.code }}" {{ 'checked' if form.car == car.code }}>
+          <span class="car-option-body">
+            <span class="car-option-name">
+              {{ car.name(lang) }}
+              {% if car.is_main %}<span class="badge-main">★</span>{% endif %}
+            </span>
+            {% if car.code == main_car_code %}
+              <span class="car-option-hint">{{ t('err_blocked') }}</span>
+            {% endif %}
+          </span>
+        </label>
+      {% endfor %}
+    </fieldset>
+
+    <div class="row g-3 mt-1">
+      <div class="col-12 col-sm-6">
+        <label class="form-label" for="start">{{ t('book_start') }}</label>
+        <input class="form-control" type="datetime-local" id="start" name="start" step="900"
+               value="{{ form.start }}" required dir="ltr">
+      </div>
+      <div class="col-12 col-sm-6">
+        <label class="form-label" for="end">{{ t('book_end') }}</label>
+        <input class="form-control" type="datetime-local" id="end" name="end" step="900"
+               value="{{ form.end }}" required dir="ltr">
+      </div>
+    </div>
+
+    <div class="quick-durations" data-quick>
+      <span class="muted">{{ t('book_quick') }}:</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-minutes="60">1h</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-minutes="120">2h</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-minutes="240">4h</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-minutes="480">8h</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-minutes="1440">24h</button>
+    </div>
+
+    <label class="form-label mt-3" for="note">{{ t('book_note') }}</label>
+    <input class="form-control" id="note" name="note" maxlength="200"
+           placeholder="{{ t('book_note_ph') }}" value="{{ form.note }}">
+
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">
+        {{ t('book_update') if booking else t('book_submit') }}
+      </button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('calendar') }}">{{ t('book_cancel') }}</a>
+    </div>
+  </form>
+
+  {% if booking %}
+    <form method="post" action="{{ url_for('delete_booking', booking_id=booking.id) }}"
+          class="delete-form" data-confirm="{{ t('confirm_delete') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-outline-danger btn-sm" type="submit">{{ t('action_delete') }}</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ t(title_key) }}{% endblock %}
+
+{% block content %}
+<div class="error-page">
+  <div class="error-code">{{ code }}</div>
+  <h1 class="page-title">{{ t(title_key) }}</h1>
+  <p class="muted">{{ t(body_key) }}</p>
+  <a class="btn btn-primary mt-3" href="{{ url_for('calendar') }}">{{ t('nav_calendar') }}</a>
+</div>
+{% endblock %}

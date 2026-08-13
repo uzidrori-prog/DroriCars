@@ -1,0 +1,24 @@
+[Unit]
+Description=Drori Cars — family car booking
+After=network.target
+
+[Service]
+Type=notify
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/drori-cars
+EnvironmentFile=/etc/drori-cars/app.env
+ExecStart=/var/www/drori-cars/.venv/bin/gunicorn -c deploy/gunicorn.conf.py app:app
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=always
+RestartSec=3
+
+# The app only ever needs to write its own database directory.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/lib/drori-cars
+
+[Install]
+WantedBy=multi-user.target

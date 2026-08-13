@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}{{ t('cal_title') }}{% endblock %}
+
+{% block content %}
+<div class="status-row">
+  {% for s in statuses %}
+    <div class="status-card {{ 'is-main' if s.car.is_main }}">
+      <div class="status-head">
+        <span class="car-chip" style="--c: {{ s.car.color }}">{{ s.car.name(lang) }}</span>
+        {% if s.car.is_main %}<span class="badge-main">{{ '★' }}</span>{% endif %}
+      </div>
+      {% if s.active %}
+        <div class="status-line busy">
+          <span class="dot" style="background: {{ s.active.user.color }}"></span>
+          {{ t('dash_in_use') }} — {{ s.active.user.name(lang) }},
+          {{ t('dash_until', time=s.active.end_at.strftime('%H:%M') if s.active.end_at.date() == today_date
+                             else s.active.end_at.strftime('%d/%m %H:%M')) }}
+        </div>
+      {% elif s.blocked_now %}
+        <div class="status-line blocked">{{ t('dash_blocked_now') }}</div>
+      {% else %}
+        <div class="status-line free">{{ t('dash_free') }}</div>
+      {% endif %}
+      <div class="status-next">
+        {% if s.next %}
+          {{ t('dash_next', when=format_when(s.next.start_at, s.next.end_at)) }} · {{ s.next.user.name(lang) }}
+        {% else %}
+          {{ t('dash_no_next') }}
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+  <a class="status-cta" href="{{ url_for('book') }}">＋ {{ t('nav_book') }}</a>
+</div>
+
+<div class="week-toolbar">
+  <div class="week-nav">
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('calendar', week=prev_week.isoformat()) }}">‹ {{ t('cal_prev') }}</a>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('calendar', week=this_week.isoformat()) }}">{{ t('cal_today') }}</a>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('calendar', week=next_week.isoformat()) }}">{{ t('cal_next') }} ›</a>
+  </div>
+  <h1 class="week-title">{{ t('cal_week_of', date=week_start_date.strftime('%d/%m/%Y')) }}</h1>
+  <div class="legend">
+    {% for car in cars %}
+      <span class="legend-item"><i class="swatch" style="background: {{ car.color }}"></i>{{ car.name(lang) }}</span>
+    {% endfor %}
+    <span class="legend-item"><i class="swatch swatch-blocked"></i>{{ t('cal_legend_blocked') }}</span>
+  </div>
+</div>
+
+<div class="week-scroll" data-week-scroll>
+  <div class="week-grid" style="--day-h: {{ day_pixels }}px">
+
+    <div class="hour-col">
+      <div class="col-head"></div>
+      <div class="col-body">
+        {% for h in hours %}
+          <div class="hour-label" style="top: {{ h / 24 * 100 }}%">{{ '%02d:00'|format(h) }}</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% for day in days %}
+      <div class="day-col {{ 'is-today' if day.is_today }}">
+        <div class="col-head">
+          <div class="day-name">{{ day_name(day.date) }}</div>
+          <div class="day-date">{{ day.date.strftime('%d/%m') }}</div>
+          <div class="lane-tags">
+            {% for lane in day.lanes %}
+              <span class="lane-tag" style="--c: {{ lane.car.color }}">{{ lane.car.name(lang) }}</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="col-body">
+          {% for h in hours %}
+            <div class="hour-line {{ 'major' if h % 6 == 0 }}" style="top: {{ h / 24 * 100 }}%"></div>
+          {% endfor %}
+
+          <div class="lanes">
+            {% for lane in day.lanes %}
+              <div class="lane">
+                {% if lane.block %}
+                  <div class="blocked-block" style="top: {{ lane.block.top }}%; height: {{ lane.block.height }}%"
+                       title="{{ t('cal_legend_blocked') }} {{ lane.block.label }}">
+                    <span>{{ t('cal_legend_blocked') }}</span>
+                  </div>
+                {% endif %}
+                {% for item in lane.events %}
+                  {% set b = item.booking %}
+                  <a class="ev {{ 'is-mine' if b.user_id == current_user.id }} {{ 'is-now' if b.is_active_now }}"
+                     href="{{ url_for('edit_booking', booking_id=b.id) }}"
+                     style="top: {{ item.top }}%; height: {{ item.height }}%; --c: {{ b.user.color }}"
+                     title="{{ b.user.name(lang) }} · {{ lane.car.name(lang) }} · {{ format_when(b.start_at, b.end_at) }}{% if b.note %} · {{ b.note }}{% endif %}">
+                    <span class="ev-who">{{ b.user.name(lang) }}</span>
+                    <span class="ev-time">{% if item.continues_before %}↑{% endif %}{{ item.label }}{% if item.continues_after %}↓{% endif %}</span>
+                    {% if b.note %}<span class="ev-note">{{ b.note }}</span>{% endif %}
+                  </a>
+                {% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+
+          {% if day.now_top is not none %}
+            <div class="now-line" style="top: {{ day.now_top }}%"><span>{{ t('cal_now') }}</span></div>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+
+  </div>
+</div>
+
+{% if booking_count == 0 %}
+  <p class="muted text-center mt-3">{{ t('cal_no_bookings') }}</p>
+{% endif %}
+{% endblock %}

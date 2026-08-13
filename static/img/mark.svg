@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-label="Drori Cars">
+  <title>Drori Cars</title>
+  <defs>
+    <linearGradient id="dcMark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d4f7c"/>
+      <stop offset="55%" stop-color="#12405f"/>
+      <stop offset="100%" stop-color="#0d5f5a"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="72" height="72" rx="20" fill="url(#dcMark)"/>
+  <rect x="4" y="4" width="72" height="72" rx="20" fill="none" stroke="#e8b04b" stroke-width="2"/>
+
+  <!-- second car, riding above the main one -->
+  <g transform="translate(24 15) scale(0.6)" fill="none" stroke="#e8b04b" stroke-width="3.6"
+     stroke-linejoin="round" stroke-linecap="round">
+    <path d="M2 21.5c0-1.4.9-2.5 2.3-2.8l4.4-1 5.5-6.6A5.6 5.6 0 0 1 18.5 9h12.7a5.6 5.6 0 0 1 3.7 1.4l6.6 6 8 1.5a4.4 4.4 0 0 1 3.6 4.4v2.5c0 .9-.8 1.7-1.7 1.7h-3.6a5.2 5.2 0 0 0-10.4 0H21.7a5.2 5.2 0 0 0-10.4 0H3.7c-.9 0-1.7-.8-1.7-1.7z"/>
+  </g>
+
+  <!-- main car -->
+  <g transform="translate(11 30) scale(1.02)">
+    <path fill="#ffffff" d="M2 21.5c0-1.4.9-2.5 2.3-2.8l4.4-1 5.5-6.6A5.6 5.6 0 0 1 18.5 9h12.7a5.6 5.6 0 0 1 3.7 1.4l6.6 6 8 1.5a4.4 4.4 0 0 1 3.6 4.4v2.5c0 .9-.8 1.7-1.7 1.7h-3.6a5.2 5.2 0 0 0-10.4 0H21.7a5.2 5.2 0 0 0-10.4 0H3.7c-.9 0-1.7-.8-1.7-1.7z"/>
+    <circle cx="16.5" cy="26.6" r="4.6" fill="#ffffff"/>
+    <circle cx="16.5" cy="26.6" r="2.1" fill="#12405f"/>
+    <circle cx="41.5" cy="26.6" r="4.6" fill="#ffffff"/>
+    <circle cx="41.5" cy="26.6" r="2.1" fill="#12405f"/>
+  </g>
+
+  <!-- road -->
+  <rect x="17" y="63" width="46" height="3" rx="1.5" fill="#e8b04b" opacity="0.9"/>
+</svg>

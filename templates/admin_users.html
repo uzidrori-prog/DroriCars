@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ t('users_title') }}{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{{ t('users_title') }}</h1>
+
+{% if invite_link %}
+  <div class="invite-box">
+    <div class="invite-label">{{ t('users_invite_made', name=invite_name) }}</div>
+    <code class="invite-link" dir="ltr">{{ invite_link }}</code>
+    <div class="muted small mt-2">{{ t('users_hint') }}</div>
+  </div>
+{% endif %}
+
+<div class="table-responsive panel">
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th>{{ t('users_name') }}</th>
+        <th>{{ t('users_username') }}</th>
+        <th>{{ t('users_status') }}</th>
+        <th>{{ t('users_last_login') }}</th>
+        <th class="text-end">{{ t('list_actions') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+        <tr>
+          <td>
+            <span class="dot" style="background: {{ u.color }}"></span>{{ u.name(lang) }}
+            {% if u.is_admin %}<span class="badge-admin">{{ t('users_admin') }}</span>{% endif %}
+          </td>
+          <td dir="ltr" class="muted">{{ u.username }}</td>
+          <td>
+            {% if u.is_locked %}
+              <span class="status-pill locked">{{ t('users_locked', time=u.locked_until.strftime('%H:%M')) }}</span>
+            {% elif u.has_password %}
+              <span class="status-pill ok">{{ t('users_has_pw') }}</span>
+            {% else %}
+              <span class="status-pill wait">{{ t('users_no_pw') }}</span>
+            {% endif %}
+          </td>
+          <td class="muted">{{ u.last_login_at.strftime('%d/%m/%Y %H:%M') if u.last_login_at else t('never') }}</td>
+          <td class="text-end nowrap">
+            <form method="post" action="{{ url_for('admin_invite', user_id=u.id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-outline-primary" type="submit">{{ t('users_invite') }}</button>
+            </form>
+            {% if u.is_locked %}
+              <form method="post" action="{{ url_for('admin_unlock', user_id=u.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-secondary" type="submit">{{ t('users_unlock') }}</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

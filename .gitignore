@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+instance/
+*.db
+*.db-wal
+*.db-shm
+.env
+.DS_Store
+deploy/drori-cars.service

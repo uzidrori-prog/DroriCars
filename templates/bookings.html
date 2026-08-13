@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ t('my_title') if scope == 'mine' else t('all_title') }}{% endblock %}
+
+{% macro booking_table(rows, empty_text) %}
+  {% if rows %}
+    <div class="table-responsive">
+      <table class="table align-middle booking-table">
+        <thead>
+          <tr>
+            <th>{{ t('list_car') }}</th>
+            <th>{{ t('list_who') }}</th>
+            <th>{{ t('list_when') }}</th>
+            <th>{{ t('list_duration') }}</th>
+            <th>{{ t('list_note') }}</th>
+            <th class="text-end">{{ t('list_actions') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in rows %}
+            <tr class="{{ 'row-now' if b.is_active_now }}">
+              <td><span class="car-chip" style="--c: {{ b.car.color }}">{{ b.car.name(lang) }}</span></td>
+              <td><span class="dot" style="background: {{ b.user.color }}"></span>{{ b.user.name(lang) }}</td>
+              <td>
+                {{ format_when(b.start_at, b.end_at) }}
+                {% if b.is_active_now %}<span class="badge-now">{{ t('now_badge') }}</span>{% endif %}
+              </td>
+              <td class="muted">{{ format_duration(b.duration) }}</td>
+              <td class="muted">{{ b.note or '—' }}</td>
+              <td class="text-end nowrap">
+                {% if b.user_id == current_user.id or current_user.is_admin %}
+                  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('edit_booking', booking_id=b.id) }}">{{ t('action_edit') }}</a>
+                  <form method="post" action="{{ url_for('delete_booking', booking_id=b.id) }}"
+                        class="d-inline" data-confirm="{{ t('confirm_delete') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="back" value="{{ url_for('bookings', scope=scope) }}">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">{{ t('action_delete') }}</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">{{ empty_text }}</p>
+  {% endif %}
+{% endmacro %}
+
+{% block content %}
+<div class="list-header">
+  <h1 class="page-title">{{ t('my_title') if scope == 'mine' else t('all_title') }}</h1>
+  <div class="scope-switch">
+    <a class="btn btn-sm {{ 'btn-primary' if scope == 'mine' else 'btn-outline-secondary' }}"
+       href="{{ url_for('bookings', scope='mine') }}">{{ t('nav_my_bookings') }}</a>
+    <a class="btn btn-sm {{ 'btn-primary' if scope == 'all' else 'btn-outline-secondary' }}"
+       href="{{ url_for('bookings', scope='all') }}">{{ t('nav_all_bookings') }}</a>
+  </div>
+</div>
+
+<h2 class="section-title">{{ t('list_upcoming') }}</h2>
+{{ booking_table(upcoming, t('list_empty')) }}
+
+<h2 class="section-title mt-4">{{ t('list_past') }}</h2>
+{{ booking_table(past, t('list_empty')) }}
+{% endblock %}

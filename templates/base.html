@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ dir }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12405f">
+  <title>{% block title %}{{ t('site_name') }}{% endblock %} · {{ t('site_name') }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/mark.svg') }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/mark.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/' + bootstrap_css) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip-link" href="#main">{{ t('nav_calendar') }}</a>
+
+{% if current_user.is_authenticated %}
+<header class="site-header">
+  <div class="container-xl header-inner">
+    <a class="brand" href="{{ url_for('calendar') }}">
+      <img src="{{ url_for('static', filename='img/mark.svg') }}" alt="" width="40" height="40">
+      <span class="brand-text">
+        <strong>DRORI</strong>
+        <small>CARS</small>
+      </span>
+    </a>
+
+    <button class="nav-toggle" type="button" data-nav-toggle aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="site-nav" data-nav>
+      <a href="{{ url_for('calendar') }}" class="{{ 'active' if request.endpoint == 'calendar' }}">{{ t('nav_calendar') }}</a>
+      <a href="{{ url_for('book') }}" class="{{ 'active' if request.endpoint == 'book' }}">{{ t('nav_book') }}</a>
+      <a href="{{ url_for('bookings') }}" class="{{ 'active' if request.endpoint == 'bookings' }}">{{ t('nav_my_bookings') }}</a>
+      {% if current_user.is_admin %}
+        <a href="{{ url_for('admin_users') }}" class="{{ 'active' if request.endpoint == 'admin_users' }}">{{ t('nav_users') }}</a>
+      {% endif %}
+
+      <span class="nav-spacer"></span>
+
+      {% for code, name in other_langs %}
+        <a class="nav-lang" href="{{ url_for('set_lang', code=code) }}">{{ name }}</a>
+      {% endfor %}
+      <a class="nav-user" href="{{ url_for('account') }}">
+        <span class="dot" style="background: {{ current_user.color }}"></span>{{ current_user.name(lang) }}
+      </a>
+      <form method="post" action="{{ url_for('logout') }}" class="d-inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="nav-logout">{{ t('nav_logout') }}</button>
+      </form>
+    </nav>
+  </div>
+</header>
+{% endif %}
+
+<main id="main" class="container-xl page">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flashes">
+        {% set styles = {'danger': 'danger', 'success': 'success', 'warning': 'warning', 'info': 'info'} %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ styles.get(category, 'info') }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="container-xl">{{ t('footer') }} · {{ current_year }}</div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
