@@ -6,6 +6,7 @@ Run locally:  FLASK_SECRET_KEY=dev python app.py   (http://127.0.0.1:9895)
 import os
 from datetime import date, datetime, timedelta
 
+import click
 from dotenv import load_dotenv
 from flask import (
     Flask,
@@ -22,7 +23,13 @@ from flask_wtf.csrf import CSRFProtect
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 import booking_rules as rules
-from auth import admin_required, login_manager, new_invite_token, password_problem
+from auth import (
+    admin_required,
+    generate_password,
+    login_manager,
+    new_invite_token,
+    password_problem,
+)
 from db import Booking, Car, User, db
 from modules import (
     DEFAULT_LANG,
@@ -448,6 +455,38 @@ def register_cli(app):
         db.session.commit()
         base = os.environ.get("APP_BASE_URL", "http://127.0.0.1:9895").rstrip("/")
         print(f"{base}/setup/{user.username}/{token}")
+
+    @app.cli.command("set-password")
+    @click.argument("username", required=False)
+    def set_password(username):
+        """Set a fresh random password for one user, or for everyone.
+
+        Use when the invite-link flow is not available (no HTTPS yet, or someone
+        lost their link). Pass a username, or 'all' for every account. The
+        password is printed once — hand it over privately and tell them to
+        change it under their own name in the app.
+        """
+        if username in (None, "all"):
+            targets = User.query.order_by(User.id).all()
+        else:
+            targets = User.query.filter_by(username=username.lower()).all()
+            if not targets:
+                print(f"No user named {username!r}.")
+                return
+
+        for user in targets:
+            password = generate_password()
+            user.set_password(password)
+            print(f"{user.username:<8} {password}")
+        db.session.commit()
+
+    @app.cli.command("list-users")
+    def list_users():
+        """Show who has a password and who is locked out."""
+        for user in User.query.order_by(User.id).all():
+            state = "locked" if user.is_locked else ("password set" if user.has_password else "no password")
+            last = user.last_login_at.strftime("%d/%m/%Y %H:%M") if user.last_login_at else "never"
+            print(f"{user.username:<8} {'admin' if user.is_admin else '     '}  {state:<13} last login: {last}")
 
 
 # ---------------------------------------------------------------------------

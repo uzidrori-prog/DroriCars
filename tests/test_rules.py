@@ -308,3 +308,15 @@ def test_a_wrong_invite_token_is_refused(ctx):
     db.session.commit()
     c = flask_app.test_client()
     assert c.get("/setup/alma/not-the-token", follow_redirects=False).status_code == 302
+
+
+def test_generated_passwords_satisfy_the_policy():
+    from auth import generate_password, password_problem
+
+    seen = set()
+    for _ in range(200):
+        pw = generate_password()
+        assert password_problem(pw, pw) is None
+        seen.add(pw)
+    # 200 draws from the same generator should not collide.
+    assert len(seen) == 200

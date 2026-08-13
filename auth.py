@@ -46,6 +46,26 @@ def new_invite_token():
     return secrets.token_urlsafe(32)
 
 
+# Letters and digits that cannot be confused with each other when read off a
+# screen and typed on a phone: no 0/O, 1/l/I, 5/S, 8/B.
+_READABLE_ALPHABET = "abcdefghijkmnpqrstuvwxyz234679"
+
+
+def generate_password(groups=3, size=4):
+    """A random, readable starter password such as 'kfum-7pqz-mr34'.
+
+    Always contains both letters and digits, so it satisfies the same policy
+    the web form enforces.
+    """
+    while True:
+        chunks = [
+            "".join(secrets.choice(_READABLE_ALPHABET) for _ in range(size)) for _ in range(groups)
+        ]
+        candidate = "-".join(chunks)
+        if re.search(r"[a-z]", candidate) and re.search(r"\d", candidate):
+            return candidate
+
+
 def password_problem(password, confirm, lang="he"):
     """Return a translated error string, or None when the password is acceptable."""
     from modules import translate
