@@ -33,14 +33,24 @@ It must print `134.209.239.195` before you run certbot in step 4.
 
 ## 1. First-time server setup
 
+Already done on 134.209.239.195 — these are the steps if the box is ever rebuilt.
+
 ```bash
 ssh root@134.209.239.195
 apt-get update && apt-get install -y python3-venv sqlite3
 mkdir -p /var/www/drori-cars /var/lib/drori-cars /etc/drori-cars
-git clone git@github.com:uzidrori-prog/drori-cars.git /var/www/drori-cars
+git clone https://github.com/uzidrori-prog/DroriCars.git /var/www/drori-cars
 ```
 
-## 2. Secrets
+The remote is **HTTPS, not SSH**: the droplet's GitHub key is a deploy key
+scoped to the `vint-age` repo and cannot read this one. HTTPS works because
+`DroriCars` is public. **If you make the repo private, `deploy.sh` will stop
+being able to fetch** — fix it by generating a key on the droplet
+(`ssh-keygen -t ed25519 -f /root/.ssh/dorori_cars_deploy`), adding the public
+half as a deploy key on the repo, and switching the remote back to
+`git@github.com:uzidrori-prog/DroriCars.git`.
+
+## 2. Secrets (done — a random `FLASK_SECRET_KEY` was generated on the box)
 
 ```bash
 cp /var/www/drori-cars/deploy/app.env.example /etc/drori-cars/app.env
