@@ -3,10 +3,10 @@
 from db import Car, User, db
 
 FAMILY = [
-    {"username": "uzi", "name_he": "אוזי", "name_en": "Uzi", "color": "#2f6f4f", "is_admin": True},
+    {"username": "uzi", "name_he": "עוזי", "name_en": "Uzi", "color": "#2f6f4f", "is_admin": True},
     {"username": "keren", "name_he": "קרן", "name_en": "Keren", "color": "#a8437a", "is_admin": False},
     {"username": "lior", "name_he": "ליאור", "name_en": "Lior", "color": "#2f6f9f", "is_admin": False},
-    {"username": "alma", "name_he": "אלמה", "name_en": "Alma", "color": "#c2762a", "is_admin": False},
+    {"username": "alma", "name_he": "עלמא", "name_en": "Alma", "color": "#c2762a", "is_admin": False},
 ]
 
 CARS = [
