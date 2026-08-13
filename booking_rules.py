@@ -8,8 +8,9 @@ Two rules matter:
 2. No double booking — two bookings of the same car may not overlap.
    Touching edges (one ends exactly when the next starts) are allowed.
 
-Car choice defaults to "auto": always try the main car first and only fall
-back to the second car when the main one is blocked or already taken.
+You always pick a car explicitly — there are only two, and the app never
+switches one for the other behind your back. When the car you asked for is
+unavailable, the error names the other car if it happens to be free.
 """
 
 from db import Booking
@@ -76,6 +77,18 @@ def car_is_available(car, start_at, end_at, exclude_id=None):
     return find_conflict(car, start_at, end_at, exclude_id) is None
 
 
+def other_car_hint(cars, chosen, start_at, end_at, exclude_id, lang):
+    """' — the Suzuki is free then' , when the car you wanted is not.
+
+    Replaces the old automatic fallback: the app no longer switches cars behind
+    your back, it just tells you which one is actually free.
+    """
+    for car in cars:
+        if car.id != chosen.id and car.active and car_is_available(car, start_at, end_at, exclude_id):
+            return " " + translate("err_try_other", lang, other=car.name(lang))
+    return ""
+
+
 def conflict_message(car, conflict, lang="he"):
     return translate(
         "err_taken",
@@ -87,35 +100,34 @@ def conflict_message(car, conflict, lang="he"):
     )
 
 
-def resolve_car(cars, start_at, end_at, requested_code=None, exclude_id=None, lang="he"):
-    """Pick the car for a booking.
+def resolve_car(cars, start_at, end_at, requested_code, exclude_id=None, lang="he"):
+    """Return the requested car, or raise BookingError saying why you cannot have it.
 
-    Returns (car, fell_back) where `fell_back` is True when the caller asked for
-    automatic selection and the main car was not usable.
-    Raises BookingError with a specific reason when nothing is available.
+    There are only two cars and you always pick one explicitly; when the one you
+    picked is unavailable the error names the other car if it happens to be free.
     """
-    ordered = sorted([c for c in cars if c.active], key=lambda c: c.priority)
-    if not ordered:
-        raise BookingError(translate("err_generic", lang))
+    active = [c for c in cars if c.active]
+    car = next((c for c in active if c.code == requested_code), None)
+    if car is None:
+        raise BookingError(translate("err_no_car", lang))
 
-    if requested_code and requested_code != "auto":
-        car = next((c for c in ordered if c.code == requested_code), None)
-        if car is None:
-            raise BookingError(translate("err_generic", lang))
-        if hits_work_block(car, start_at, end_at):
-            raise BookingError(translate("err_blocked", lang))
-        conflict = find_conflict(car, start_at, end_at, exclude_id)
-        if conflict:
-            raise BookingError(conflict_message(car, conflict, lang))
-        return car, False
+    if hits_work_block(car, start_at, end_at):
+        raise BookingError(
+            translate("err_blocked", lang)
+            + other_car_hint(active, car, start_at, end_at, exclude_id, lang)
+        )
 
-    main = ordered[0]
-    for index, car in enumerate(ordered):
-        if car_is_available(car, start_at, end_at, exclude_id):
-            return car, car.id != main.id
-    raise BookingError(translate("err_none_free", lang))
+    conflict = find_conflict(car, start_at, end_at, exclude_id)
+    if conflict:
+        raise BookingError(
+            conflict_message(car, conflict, lang)
+            + other_car_hint(active, car, start_at, end_at, exclude_id, lang)
+        )
+
+    return car
 
 
-def success_message(car, booking, fell_back, lang="he"):
-    key = "ok_booked_fallback" if fell_back else "ok_booked"
-    return translate(key, lang, car=car.name(lang), when=format_when(booking.start_at, booking.end_at, lang))
+def success_message(car, booking, lang="he"):
+    return translate(
+        "ok_booked", lang, car=car.name(lang), when=format_when(booking.start_at, booking.end_at, lang)
+    )

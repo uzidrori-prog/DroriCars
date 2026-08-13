@@ -1,4 +1,4 @@
-"""Rule tests: the work block, double booking, and automatic car choice.
+"""Rule tests: the work block, double booking, and car availability.
 
 Run with:  .venv/bin/python -m pytest -q
 """
@@ -89,20 +89,20 @@ def test_chery_rejected_when_only_partly_overlapping(cars):
 
 def test_chery_allowed_at_the_block_edges(cars):
     chery = cars[0]
-    car, _ = rules.resolve_car(cars, at(MONDAY, 5), at(MONDAY, 7), chery.code)
+    car = rules.resolve_car(cars, at(MONDAY, 5), at(MONDAY, 7), chery.code)
     assert car.code == "chery"
-    car, _ = rules.resolve_car(cars, at(MONDAY, 18, 30), at(MONDAY, 21), chery.code)
+    car = rules.resolve_car(cars, at(MONDAY, 18, 30), at(MONDAY, 21), chery.code)
     assert car.code == "chery"
 
 
 def test_chery_free_on_thursday_friday_saturday(cars):
     for day in (THURSDAY, FRIDAY, SATURDAY):
-        car, fell_back = rules.resolve_car(cars, at(day, 9), at(day, 17), "chery")
-        assert car.code == "chery" and not fell_back
+        car = rules.resolve_car(cars, at(day, 9), at(day, 17), "chery")
+        assert car.code == "chery"
 
 
 def test_suzuki_is_never_blocked(cars):
-    car, _ = rules.resolve_car(cars, at(MONDAY, 9), at(MONDAY, 17), "suzuki")
+    car = rules.resolve_car(cars, at(MONDAY, 9), at(MONDAY, 17), "suzuki")
     assert car.code == "suzuki"
 
 
@@ -113,42 +113,44 @@ def test_multi_day_booking_crossing_a_blocked_day_is_rejected_for_chery(cars):
 
 
 def test_multi_day_booking_over_a_free_weekend_is_allowed_for_chery(cars):
-    car, _ = rules.resolve_car(cars, at(THURSDAY, 20), at(SATURDAY, 22), "chery")
+    car = rules.resolve_car(cars, at(THURSDAY, 20), at(SATURDAY, 22), "chery")
     assert car.code == "chery"
 
 
-# -- automatic car choice ---------------------------------------------------
+# -- explicit car choice ----------------------------------------------------
 
 
-def test_auto_prefers_chery_when_free(cars):
-    car, fell_back = rules.resolve_car(cars, at(THURSDAY, 9), at(THURSDAY, 12), "auto")
-    assert car.code == "chery"
-    assert fell_back is False
+def test_a_car_must_be_named(cars):
+    for missing in (None, "", "auto", "ferrari"):
+        with pytest.raises(rules.BookingError):
+            rules.resolve_car(cars, at(THURSDAY, 9), at(THURSDAY, 12), missing)
 
 
-def test_auto_falls_back_to_suzuki_during_the_block(cars):
-    car, fell_back = rules.resolve_car(cars, at(MONDAY, 9), at(MONDAY, 12), "auto")
-    assert car.code == "suzuki"
-    assert fell_back is True
+def test_blocked_chery_error_points_at_the_free_suzuki(cars):
+    with pytest.raises(rules.BookingError) as caught:
+        rules.resolve_car(cars, at(MONDAY, 9), at(MONDAY, 12), "chery", lang="en")
+    assert "Suzuki is free" in caught.value.message
 
 
-def test_auto_falls_back_to_suzuki_when_chery_is_taken(cars):
-    chery, suzuki = cars
+def test_taken_car_error_points_at_the_free_one(cars):
+    chery = cars[0]
     uzi = User.query.filter_by(username="uzi").first()
     book(uzi, chery, at(THURSDAY, 8), at(THURSDAY, 14))
-    car, fell_back = rules.resolve_car(cars, at(THURSDAY, 9), at(THURSDAY, 12), "auto")
-    assert car.code == suzuki.code
-    assert fell_back is True
+    with pytest.raises(rules.BookingError) as caught:
+        rules.resolve_car(cars, at(THURSDAY, 9), at(THURSDAY, 12), "chery", lang="en")
+    assert "already booked by Uzi" in caught.value.message
+    assert "Suzuki is free" in caught.value.message
 
 
-def test_auto_raises_when_both_cars_are_taken(cars):
+def test_no_other_car_is_suggested_when_both_are_taken(cars):
     chery, suzuki = cars
     uzi = User.query.filter_by(username="uzi").first()
     keren = User.query.filter_by(username="keren").first()
     book(uzi, chery, at(THURSDAY, 8), at(THURSDAY, 14))
     book(keren, suzuki, at(THURSDAY, 8), at(THURSDAY, 14))
-    with pytest.raises(rules.BookingError):
-        rules.resolve_car(cars, at(THURSDAY, 9), at(THURSDAY, 12), "auto")
+    with pytest.raises(rules.BookingError) as caught:
+        rules.resolve_car(cars, at(THURSDAY, 9), at(THURSDAY, 12), "chery", lang="en")
+    assert "is free at that time" not in caught.value.message
 
 
 # -- double booking ---------------------------------------------------------
@@ -166,7 +168,7 @@ def test_back_to_back_bookings_are_allowed(cars):
     chery = cars[0]
     uzi = User.query.filter_by(username="uzi").first()
     book(uzi, chery, at(THURSDAY, 8), at(THURSDAY, 12))
-    car, _ = rules.resolve_car(cars, at(THURSDAY, 12), at(THURSDAY, 14), chery.code)
+    car = rules.resolve_car(cars, at(THURSDAY, 12), at(THURSDAY, 14), chery.code)
     assert car.code == "chery"
 
 
@@ -174,7 +176,7 @@ def test_editing_a_booking_ignores_its_own_row(cars):
     chery = cars[0]
     uzi = User.query.filter_by(username="uzi").first()
     row = book(uzi, chery, at(THURSDAY, 8), at(THURSDAY, 12))
-    car, _ = rules.resolve_car(cars, at(THURSDAY, 9), at(THURSDAY, 13), chery.code, exclude_id=row.id)
+    car = rules.resolve_car(cars, at(THURSDAY, 9), at(THURSDAY, 13), chery.code, exclude_id=row.id)
     assert car.code == "chery"
 
 
@@ -182,7 +184,7 @@ def test_the_other_car_is_unaffected_by_a_booking(cars):
     chery, suzuki = cars
     uzi = User.query.filter_by(username="uzi").first()
     book(uzi, chery, at(THURSDAY, 8), at(THURSDAY, 12))
-    car, _ = rules.resolve_car(cars, at(THURSDAY, 9), at(THURSDAY, 11), suzuki.code)
+    car = rules.resolve_car(cars, at(THURSDAY, 9), at(THURSDAY, 11), suzuki.code)
     assert car.code == "suzuki"
 
 
@@ -246,16 +248,35 @@ def test_account_locks_after_repeated_failures(ctx):
     assert c.get("/", follow_redirects=False).status_code == 302
 
 
-def test_booking_through_the_form_lands_on_the_suzuki_during_the_block(client):
-    far_monday = MONDAY + timedelta(days=364)
-    while far_monday.weekday() != 0:
-        far_monday += timedelta(days=1)
+def _far_monday():
+    day = MONDAY + timedelta(days=364)
+    while day.weekday() != 0:
+        day += timedelta(days=1)
+    return day
+
+
+def test_the_form_refuses_the_chery_inside_the_block(client):
+    monday = _far_monday()
     client.post(
         "/book",
         data={
-            "car": "auto",
-            "start": far_monday.replace(hour=9).strftime("%Y-%m-%dT%H:%M"),
-            "end": far_monday.replace(hour=12).strftime("%Y-%m-%dT%H:%M"),
+            "car": "chery",
+            "start": monday.replace(hour=9).strftime("%Y-%m-%dT%H:%M"),
+            "end": monday.replace(hour=12).strftime("%Y-%m-%dT%H:%M"),
+            "note": "",
+        },
+    )
+    assert Booking.query.count() == 0
+
+
+def test_the_form_accepts_the_suzuki_inside_the_block(client):
+    monday = _far_monday()
+    client.post(
+        "/book",
+        data={
+            "car": "suzuki",
+            "start": monday.replace(hour=9).strftime("%Y-%m-%dT%H:%M"),
+            "end": monday.replace(hour=12).strftime("%Y-%m-%dT%H:%M"),
             "note": "",
         },
     )

@@ -402,6 +402,26 @@ a { color: var(--dc-navy); }
 
 .car-picker { border: 0; padding: 0; margin: 0; }
 .car-picker legend { float: none; }
+.car-picker-note { font-size: .84rem; color: var(--dc-muted); margin-bottom: .6rem; }
+
+.car-choices { display: flex; flex-direction: column; }
+
+.car-swatch {
+  width: .85rem;
+  height: .85rem;
+  border-radius: 4px;
+  background: var(--c, var(--dc-navy));
+  display: inline-block;
+  margin-inline-end: .45rem;
+  vertical-align: -1px;
+}
+
+.car-role {
+  font-size: .74rem;
+  font-weight: 600;
+  color: var(--dc-muted);
+  margin-inline-start: .4rem;
+}
 
 .car-option {
   display: flex;

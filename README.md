@@ -20,9 +20,10 @@ A small booking calendar for the Drori family's two cars, at
 2. **No double booking.** Two bookings of the same car may not overlap. A
    booking that ends exactly when the next one starts is fine.
 
-When you leave the car choice on **Automatic** (the default), the app always
-tries the Chery first and only falls back to the Suzuki when the Chery is
-blocked or already taken. It tells you which car you got.
+You always pick the car yourself — the form offers exactly the two, with the
+Chery preselected as the main car. Nothing is ever substituted silently: if the
+car you asked for is blocked or taken, the error says so and tells you whether
+the other one is free at that time.
 
 ## Layout
 
@@ -30,7 +31,7 @@ blocked or already taken. It tells you which car you got.
 | --- | --- |
 | `app.py` | App factory, config, routes, week-grid assembly |
 | `db.py` | `User`, `Car`, `Booking` models |
-| `booking_rules.py` | The work block, overlap checks, automatic car choice |
+| `booking_rules.py` | The work block, overlap checks, car availability |
 | `modules.py` | Time helpers and the Hebrew/English string tables |
 | `auth.py` | Login manager, `admin_required`, invite tokens, password policy |
 | `seed.py` | The four accounts and the two cars (safe to re-run) |

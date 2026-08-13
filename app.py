@@ -288,7 +288,7 @@ def register_routes(app):
         lang = current_lang()
         cars = Car.query.filter_by(active=True).order_by(Car.priority).all()
         form = {
-            "car": request.form.get("car") or request.args.get("car") or "auto",
+            "car": request.form.get("car") or request.args.get("car") or MAIN_CAR_CODE,
             "start": request.form.get("start") or request.args.get("start") or "",
             "end": request.form.get("end") or request.args.get("end") or "",
             "note": (request.form.get("note") or "").strip(),
@@ -303,7 +303,7 @@ def register_routes(app):
             end_at = parse_local(form["end"])
             try:
                 rules.validate_range(start_at, end_at, lang)
-                car, fell_back = rules.resolve_car(cars, start_at, end_at, form["car"], lang=lang)
+                car = rules.resolve_car(cars, start_at, end_at, form["car"], lang=lang)
                 booking = Booking(
                     user_id=current_user.id,
                     car_id=car.id,
@@ -313,7 +313,7 @@ def register_routes(app):
                 )
                 db.session.add(booking)
                 db.session.commit()
-                flash(rules.success_message(car, booking, fell_back, lang), "success")
+                flash(rules.success_message(car, booking, lang), "success")
                 return redirect(url_for("calendar", week=booking.start_at.date().isoformat()))
             except rules.BookingError as exc:
                 flash(exc.message, "danger")
@@ -342,7 +342,7 @@ def register_routes(app):
             end_at = parse_local(form["end"])
             try:
                 rules.validate_range(start_at, end_at, lang, allow_past=booking.is_past)
-                car, _ = rules.resolve_car(
+                car = rules.resolve_car(
                     cars, start_at, end_at, form["car"], exclude_id=booking.id, lang=lang
                 )
                 booking.car_id = car.id

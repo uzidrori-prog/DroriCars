@@ -10,29 +10,24 @@
 
     <fieldset class="car-picker">
       <legend class="form-label">{{ t('book_car') }}</legend>
+      <p class="car-picker-note">{{ t('book_car_note') }}</p>
 
-      <label class="car-option auto">
-        <input type="radio" name="car" value="auto" {{ 'checked' if form.car == 'auto' }}>
-        <span class="car-option-body">
-          <span class="car-option-name">{{ t('book_car_auto') }}</span>
-          <span class="car-option-hint">{{ t('book_main_hint') }}</span>
-        </span>
-      </label>
-
-      {% for car in cars %}
-        <label class="car-option" style="--c: {{ car.color }}">
-          <input type="radio" name="car" value="{{ car.code }}" {{ 'checked' if form.car == car.code }}>
-          <span class="car-option-body">
-            <span class="car-option-name">
-              {{ car.name(lang) }}
-              {% if car.is_main %}<span class="badge-main">★</span>{% endif %}
+      <div class="car-choices">
+        {% for car in cars %}
+          <label class="car-option" style="--c: {{ car.color }}">
+            <input type="radio" name="car" value="{{ car.code }}" {{ 'checked' if form.car == car.code }}>
+            <span class="car-option-body">
+              <span class="car-option-name">
+                <i class="car-swatch"></i>{{ car.name(lang) }}
+                <span class="car-role">{{ t('car_role_main') if car.is_main else t('car_role_second') }}</span>
+              </span>
+              <span class="car-option-hint">
+                {{ t('car_hint_main') if car.code == main_car_code else t('car_hint_second') }}
+              </span>
             </span>
-            {% if car.code == main_car_code %}
-              <span class="car-option-hint">{{ t('err_blocked') }}</span>
-            {% endif %}
-          </span>
-        </label>
-      {% endfor %}
+          </label>
+        {% endfor %}
+      </div>
     </fieldset>
 
     <div class="row g-3 mt-1">
