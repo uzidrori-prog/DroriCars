@@ -229,7 +229,12 @@ a { color: var(--dc-navy); }
 }
 
 .week-scroll {
-  overflow-x: auto;
+  /* Scrolls in both axes inside its own box, so jumping to the current hour
+     never moves the page itself. */
+  overflow: auto;
+  max-height: min(74vh, 900px);
+  min-height: 320px;
+  overscroll-behavior: contain;
   background: var(--dc-panel);
   border: 1px solid var(--dc-line);
   border-radius: var(--dc-radius);
@@ -254,7 +259,14 @@ a { color: var(--dc-navy); }
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  /* Stay visible while the grid scrolls. Needs an opaque background or the
+     bookings show through. */
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--dc-panel);
 }
+.is-today .col-head { background: #fdf4e4; }
 .day-name { font-weight: 700; font-size: .88rem; line-height: 1.1; }
 .day-date { font-size: .72rem; color: var(--dc-muted); }
 .is-today .day-name { color: var(--dc-navy); }

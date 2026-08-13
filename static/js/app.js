@@ -57,12 +57,20 @@
     );
   }
 
-  // If "now" sits below the fold, bring it into view once on load.
-  var nowLine = document.querySelector(".now-line");
-  if (nowLine) {
-    var box = nowLine.getBoundingClientRect();
-    if (box.top > window.innerHeight * 0.8) {
-      window.scrollBy({ top: box.top - window.innerHeight * 0.45, behavior: "auto" });
+  // Centre the calendar on the current hour — scrolling the grid's own box, so
+  // the page itself stays where it is. On other weeks, start the view at 07:00
+  // rather than at midnight.
+  var scroller = document.querySelector("[data-week-scroll]");
+  if (scroller) {
+    var body = scroller.querySelector(".col-body");
+    var head = scroller.querySelector(".col-head");
+    if (body) {
+      var headHeight = head ? head.offsetHeight : 0;
+      var nowLine = scroller.querySelector(".now-line");
+      var offset = nowLine
+        ? (parseFloat(nowLine.style.top) / 100) * body.offsetHeight
+        : (7 / 24) * body.offsetHeight;
+      scroller.scrollTop = Math.max(0, headHeight + offset - scroller.clientHeight / 2);
     }
   }
 })();
