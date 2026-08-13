@@ -341,3 +341,20 @@ def test_generated_passwords_satisfy_the_policy():
         seen.add(pw)
     # 200 draws from the same generator should not collide.
     assert len(seen) == 200
+
+
+def test_odd_minute_times_are_accepted(client):
+    """The form no longer forces 15-minute boundaries; 11:17 must work."""
+    day = _far_monday() + timedelta(days=3)  # Thursday, so the Chery is free
+    client.post(
+        "/book",
+        data={
+            "car": "chery",
+            "start": day.replace(hour=11, minute=17).strftime("%Y-%m-%dT%H:%M"),
+            "end": day.replace(hour=13, minute=17).strftime("%Y-%m-%dT%H:%M"),
+            "note": "",
+        },
+    )
+    created = Booking.query.one()
+    assert created.start_at.minute == 17
+    assert created.end_at.minute == 17

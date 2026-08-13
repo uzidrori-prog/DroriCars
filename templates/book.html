@@ -33,12 +33,12 @@
     <div class="row g-3 mt-1">
       <div class="col-12 col-sm-6">
         <label class="form-label" for="start">{{ t('book_start') }}</label>
-        <input class="form-control" type="datetime-local" id="start" name="start" step="900"
+        <input class="form-control" type="datetime-local" id="start" name="start" step="60"
                value="{{ form.start }}" required dir="ltr">
       </div>
       <div class="col-12 col-sm-6">
         <label class="form-label" for="end">{{ t('book_end') }}</label>
-        <input class="form-control" type="datetime-local" id="end" name="end" step="900"
+        <input class="form-control" type="datetime-local" id="end" name="end" step="60"
                value="{{ form.end }}" required dir="ltr">
       </div>
     </div>
